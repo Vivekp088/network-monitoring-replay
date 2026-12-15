@@ -1,5 +1,24 @@
 # Network monitoring & automation
 
+[Launch Latency Watch](https://vivekp088.github.io/apps/monitor/) · [All applications](https://vivekp088.github.io/apps/)
+
+Replay a timing trace, tune the incident threshold and document the response.
+
+### Browser workflow
+
+Open the link above or download this repository and open `web/index.html` in a modern browser. No installation or account is required. Start with a blank workspace, import the CSV template with your own non-sensitive records, or open practice data to explore the workflow.
+
+Import ordered one-minute samples per device. Three consecutive high readings open an incident. Two normal readings close it. Missing minutes and exceptions break both streaks. Up % uses recorded minutes. P95 uses successful readings only.
+
+Use the table headers to sort, filter the results and export the current selection as CSV. Save a JSON workspace to preserve the full event history. Restoring a workspace replaces the current records after validation. A rejected import leaves the existing records unchanged.
+
+The browser workspace operates independently of the native tools below. Data stays in the local browser profile, without encryption or multi-user controls. File URL persistence varies by browser. Use a single tab and keep backups. The workspace accepts up to 10,000 operations.
+
+Run `node --test web/test.cjs` with Node 22 to verify the browser model and import rules.
+
+---
+
+
 [Interactive trace](https://vivekp088.github.io/#monitor) · [Python policy](monitor.py) · [Six regression tests](test_monitor.py)
 
 In my Rutgers network monitoring project I worked with SNMP telemetry, Python and a Flask dashboard. This public reconstruction isolates one decision. When should a slow response become an incident?
