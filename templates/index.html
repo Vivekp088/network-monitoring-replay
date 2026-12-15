@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fleet | Incident review</title>
+<style>
+body{background:#0c1422;color:#eef5ff;font:16px/1.6 system-ui;max-width:900px;margin:4% auto;padding:18px}
+small,h2{color:#83edce}table{border-collapse:collapse;width:100%}th,td{padding:9px;border-bottom:1px solid #2b394e;text-align:left}
+a{color:#98cfff}summary{cursor:pointer}section{overflow:auto}input{color:inherit;background:#152238;border:1px solid #87919f;padding:10px}tr[data-issue=true]{color:#ffc080}
+</style>
+<small>OFFLINE POLLER EXPORT / <a href="/api/status">JSON</a></small>
+<h1>{{devices|length}} devices · {{active|length}} open incidents</h1>
+{% if not devices %}Load a CSV or the sample fleet with fleet.py.{% endif %}
+{% for e in active %}<p>{{e.device}} · {{e.kind}} · since minute {{e.minute}}</p>{% endfor %}
+<details><summary>Incident journal ({{events|length}} transitions)</summary>
+{% for e in events %}<p>Minute {{e.minute}} · {{e.device}} · {{e.kind}} · {{e.action}}</p>{% endfor %}</details>
+<h2>Last observations</h2><label>Filter <input type="search" placeholder="Device or status"></label>
+<section><table><thead><tr><th>Device</th><th>Minute</th><th>Expected</th><th>Observed</th><th>ms</th></tr></thead><tbody>
+{% for d in devices %}<tr data-issue="{{'true' if d.observed!=d.expected else 'false'}}"><td>{{d.device}}</td><td>{{d.minute}}</td><td>{{d.expected}}</td><td>{{d.observed}}</td><td>{{d.ms if d.ms is not none else '—'}}</td></tr>{% endfor %}
+</tbody></table></section>
+<script>document.querySelector('input').oninput=e=>{for(const row of document.querySelectorAll('tbody tr'))row.hidden=!row.innerText.toLowerCase().includes(e.target.value.toLowerCase())}</script></html>
