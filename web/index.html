@@ -13,7 +13,7 @@
     <script defer src="model.js"></script>
     <script defer src="app.js"></script>
     <script defer src="lab.js"></script>
-  </head>
+  <link rel="stylesheet" href="surface.css"><script defer src="surface.js"></script></head>
   <body>
     <header>
       <a href="./" class="brand">Latency Watch</a><a href="#records">Journal</a
@@ -38,7 +38,7 @@
               </select></label
             ><label>Device<select id="device"></select></label>
           </div>
-          <div id="scope">
+          <div id="scope"><div class="bar"><strong id="reading"></strong><label>Replay speed<select id="speed"><option value="850">1×</option><option value="425">2×</option><option value="170">5×</option></select></label><button id="mark">Mark page time</button></div><output id="marked"></output>
             <svg id="plot" viewBox="0 0 680 220" role="img" aria-label="Latency trace"></svg>
           </div>
           <div class="bar">
