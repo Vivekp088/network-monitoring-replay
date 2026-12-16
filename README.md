@@ -1,12 +1,17 @@
-# Network monitoring & automation
+# Latency Watch
 
-[Launch Latency Watch](https://vivekp088.github.io/apps/monitor/) · [All applications](https://vivekp088.github.io/apps/)
+[Open the replay](https://vivekp088.github.io/apps/monitor/) · [Download the fleet CSV](web/fleet.csv) · [On-call guide](https://vivekp088.github.io/apps/monitor/#learn)
 
-Replay a timing trace, tune the incident threshold and document the response.
+An offline incident investigation lab. Replay recorded samples to decide whether a spike, outage or missing observation warrants action.
 
-### Browser workflow
+## First shift
 
-Open the link above or download this repository and open `web/index.html` in a modern browser. No installation or account is required. Start with a blank workspace, import the CSV template with your own non-sensitive records, or open practice data to explore the workflow.
+1. Press **Play trace** on Intermittent delay. The isolated spike at minute 1 clears. The sustained delay opens at minute 5 and recovers at minute 7.
+2. Change consecutive highs to one. Compare the opening time with the default policy. Switch to Lost telemetry to see why an unknown minute breaks a streak.
+3. In an empty journal, import the fleet CSV under Files. Choose edge-04 and export a shift brief. The last two readings show a link outage. The trial panel tracks availability separately from the latency journal.
+4. To practice acknowledgement, save your work and open practice data. Find the latency incident, record the owner and add a note. Replay controls never rewrite the saved policy.
+
+Open web/index.html locally to work offline. This workspace reads recorded data and makes no network probes.
 
 Import ordered one-minute samples per device. Three consecutive high readings open an incident. Two normal readings close it. Missing minutes and exceptions break both streaks. Up % uses recorded minutes. P95 uses successful readings only.
 
@@ -21,7 +26,7 @@ Run `node --test web/test.cjs` with Node 22 to verify the browser model and impo
 
 [Interactive trace](https://vivekp088.github.io/#monitor) · [Python policy](monitor.py) · [Six regression tests](test_monitor.py)
 
-In my Rutgers network monitoring project I worked with SNMP telemetry, Python and a Flask dashboard. This public reconstruction isolates one decision. When should a slow response become an incident?
+In my Rutgers network monitoring project I worked with SNMP telemetry, Python and a Flask dashboard. The replay lab isolates the evidence behind an on-call decision. The Python policy below supplies a reproducible baseline.
 
 The [synthetic trace](samples.csv) has four readings above 100 ms. Triggering on every reading creates four alerts. Waiting for three consecutive high samples opens one incident at minute 5. Two normal readings close it at minute 7. A gap resets the streak while an unresolved incident remains open.
 

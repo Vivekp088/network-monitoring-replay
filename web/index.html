@@ -12,17 +12,75 @@
     <script defer src="runtime.js"></script>
     <script defer src="model.js"></script>
     <script defer src="app.js"></script>
+    <script defer src="lab.js"></script>
   </head>
   <body>
     <header>
-      <a href="https://vivekp088.github.io/apps/">❯_ &nbsp; Applications</a
-      ><span> / &nbsp; Latency Watch</span
-      ><a href="https://github.com/Vivekp088/network-monitoring-replay">Source ↗</a>
+      <a href="./" class="brand">Latency Watch</a><a href="#records">Journal</a
+      ><a href="#files">Files</a><a href="#learn">Guide &amp; FAQ</a
+      ><a href="https://github.com/Vivekp088/network-monitoring-replay">GitHub ↗</a>
     </header>
     <main>
-      <small>Vivek Patel &nbsp; / &nbsp; LOCAL WORKSPACE</small>
-      <h1>Latency Watch</h1>
-      <p id="desc">Replay a timing trace, tune the incident threshold and document the response.</p>
+      <small>NETWORK OPERATIONS / OFFLINE REPLAY</small>
+      <h1>When does a spike become an incident?</h1>
+      <p>
+        Replay a minute at a time. Compare latency with availability and decide when to page the
+        on-call engineer.
+      </p>
+      <div class="labgrid">
+        <section>
+          <div class="bar">
+            <label
+              >Trace<select id="trace">
+                <option value="delay">Intermittent delay</option>
+                <option value="outage">Link outage</option>
+                <option value="gap">Lost telemetry</option>
+              </select></label
+            ><label>Device<select id="device"></select></label>
+          </div>
+          <div id="scope">
+            <svg id="plot" viewBox="0 0 680 220" role="img" aria-label="Latency trace"></svg>
+          </div>
+          <div class="bar">
+            <button id="play" class="cta">Play trace</button><button id="step">Step +1</button
+            ><label
+              >Reading <span id="position"></span><input id="cursor" min="1" type="range"
+            /></label>
+          </div>
+          <output id="sample"></output>
+          <div class="bar">
+            <label
+              >High above <b id="threshold"></b
+              ><input type="range" id="limit" min="25" max="300" step="5" value="100" /></label
+            ><label
+              >Consecutive highs<select id="streak">
+                <option>1</option>
+                <option>2</option>
+                <option selected>3</option>
+                <option>4</option>
+                <option>5</option>
+              </select></label
+            >
+          </div>
+        </section>
+        <section class="timeline">
+          <small>TRIAL POLICY</small>
+          <h2 id="condition">Replay</h2>
+          <p id="counter"></p>
+          <ol id="events"></ol>
+          <p id="recommend"></p>
+          <button id="brief">Export shift brief ↓</button>
+        </section>
+      </div>
+      <p class="caption">
+        The replay is a what-if experiment. The journal below keeps its own recorded policy. Import
+        a CSV or open practice data to replay your journal.
+      </p>
+
+      <h2 id="records">Operations journal</h2>
+      <div class="bar">
+        <button id="example">Open practice data</button><a href="#files">Import my own file ↓</a>
+      </div>
       <div id="stats"></div>
       <div class="layout">
         <aside>
@@ -42,7 +100,7 @@
             /><button id="export">Export CSV ↓</button><button id="print">Print</button>
           </div>
           <div id="chart"></div>
-          <div class="scroll">
+          <div class="scroll" tabindex="0" role="region" aria-label="Report table">
             <table>
               <thead></thead>
               <tbody></tbody>
@@ -54,21 +112,81 @@
           </div>
         </section>
       </div>
-      <details open>
-        <summary>Workspace &amp; file tools</summary>
+      <details open id="files">
+        <summary>Import, export &amp; backups</summary>
         <p id="guide"></p>
         <div class="bar">
           <button id="template">CSV template</button><button id="load">Import records</button
-          ><button id="example">Open practice data</button><button id="save">Save workspace ↓</button
-          ><button id="restore">Restore JSON</button><button id="reset">Clear workspace</button>
+          ><button id="save">Save workspace ↓</button><button id="restore">Restore JSON</button
+          ><button id="reset">Clear workspace</button>
         </div>
-        <input type="file" hidden id="file" />
+        <input type="file" hidden id="file" aria-label="Choose workspace or CSV file" />
         <p id="location"></p>
         <p>
-          Use non-sensitive records. Browser storage is unencrypted and shared with this site. Keep a
-          JSON backup before clearing site data or changing devices. Times use UTC.
+          Use non-sensitive records. Browser storage is unencrypted and shared with this site. Keep
+          a JSON backup before clearing site data or changing devices. Times use UTC.
         </p>
       </details>
+      <h2 id="learn">On-call field guide</h2>
+      <div class="guide">
+        <details open>
+          <summary>01 · Reproduce a page</summary>
+          <p>
+            Choose Intermittent delay and play the trace. At 100 ms, the isolated spike clears.
+            Three highs open the incident at minute 5. Two normal readings resolve it at minute 7.
+            Try one high instead. How many pages would you send?
+          </p>
+        </details>
+        <details open>
+          <summary>02 · Work the queue</summary>
+          <p>
+            Open practice data, choose Acknowledge and add an analyst and investigation note. Review
+            Incidents and History. Change threshold affects future samples only. Download the full
+            workspace to preserve the event order.
+          </p>
+        </details>
+        <details>
+          <summary>Can I analyze my own exported readings?</summary>
+          <p>
+            Use the CSV template or
+            <a href="fleet.csv" download>download 512 readings for 64 devices</a>. Import once into
+            an empty journal. Provide increasing minutes per device and leave ms blank for down or
+            unknown readings. Use pseudonyms. No device discovery or network polling runs here.
+          </p>
+        </details>
+        <details>
+          <summary>Does missing data count as downtime?</summary>
+          <p>
+            Unknown and missing minutes interrupt a streak. They cannot prove recovery. Up
+            percentage uses recorded observations. The replay assumes the link should be up. The
+            Python fleet engine also supports planned downtime.
+          </p>
+        </details>
+        <details>
+          <summary>How do I run the Python and SQLite lab?</summary>
+          <p>
+            Unzip the
+            <a
+              href="https://github.com/Vivekp088/network-monitoring-replay/archive/refs/heads/main.zip"
+              >full project</a
+            >. In a fresh environment run <code>python -m pip install -r requirements.txt</code>,
+            then <code>python fleet.py</code> and <code>python dashboard.py</code>. Open
+            127.0.0.1:5050. Find the open availability issue at edge-04 and explain why edge-03 is
+            unknown.
+          </p>
+        </details>
+        <details>
+          <summary>How does this relate to SNMP?</summary>
+          <p>
+            The offline workflow consumes observations from an existing monitoring export. Use the
+            <a href="https://github.com/Vivekp088/network-monitoring-replay/blob/main/fleet.py"
+              >Python importer</a
+            >
+            for expected versus observed state. Use the browser to investigate one device and
+            compare alert policies.
+          </p>
+        </details>
+      </div>
     </main>
   </body>
 </html>
