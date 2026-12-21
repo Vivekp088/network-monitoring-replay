@@ -42,12 +42,12 @@
             <svg id="plot" viewBox="0 0 680 220" role="img" aria-label="Latency trace"></svg>
           </div>
           <div class="bar">
-            <button id="play" class="cta">Play trace</button><button id="step">Step +1</button
+            <button id="play" class="cta">Play trace</button><button id="restart">Restart</button><button id="step">Step +1</button
             ><label
               >Reading <span id="position"></span><input id="cursor" min="1" type="range"
             /></label>
           </div>
-          <output id="sample"></output>
+          <output id="playback" role="status"></output><output id="sample"></output>
           <div class="bar">
             <label
               >High above <b id="threshold"></b

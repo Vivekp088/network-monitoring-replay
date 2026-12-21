@@ -73,7 +73,8 @@ function startTrace() {
           observed: typeof value === "number" ? "up" : value,
         }));
   $("#cursor").max = series.length;
-  $("#cursor").value = series.length;
+  $("#cursor").value = 1;
+  $("#marked").textContent = "";
   paint();
 }
 function paint() {
@@ -82,6 +83,9 @@ function paint() {
     required = +$("#streak").value,
     rows = series.slice(0, n),
     last = rows.at(-1);
+  const finished = n >= series.length;
+  $("#step").disabled = $("#play").disabled = finished;
+  $("#playback").textContent = finished ? "End of trace · Restart to replay" : timer ? "Playing" : "Paused";
   if (!last) return;
   const report = simulate(rows, limit, required),
     base = simulate(rows, 100, 3);
@@ -95,14 +99,16 @@ function paint() {
     " · " +
     report.high +
     " consecutive high";
-  $("#condition").textContent = report.down
+  $("#condition").textContent = last.observed === "unknown"
+    ? "Observation missing" + (report.down ? " · availability incident open" : report.slow ? " · latency incident open" : "")
+    : report.down
     ? "Availability incident"
     : report.slow
       ? "Latency incident"
-      : last.observed === "unknown"
-        ? "Observation missing"
-        : report.high
-          ? "Watching latency"
+      : report.high
+        ? "Watching latency"
+        : report.log.some(e => e.text === "Availability restored")
+          ? "Availability restored"
           : "No open incident";
   $("#counter").textContent =
     report.pages +
@@ -218,10 +224,15 @@ function labUpdate(s) {
   select.onchange();
 }
 $("#device").onchange = startTrace;
-for (const k of ["limit", "cursor", "streak"]) $("#" + k).oninput = paint;
+for (const k of ["limit", "streak"]) $("#" + k).oninput = paint;
+$("#cursor").oninput = () => {
+  stopPlay();
+  paint();
+};
+$("#restart").onclick = startTrace;
 function step() {
   const c = $("#cursor");
-  c.value = +c.value >= series.length ? 1 : +c.value + 1;
+  c.value = Math.min(+c.value + 1, series.length);
   paint();
   if (+c.value === series.length) stopPlay();
 }
@@ -230,13 +241,18 @@ $("#step").onclick = () => {
   step();
 };
 $("#play").onclick = () => {
-  if (timer) return stopPlay();
-  if (+$("#cursor").value === series.length) step();
-  timer = setInterval(step, 850);
+  if (timer) {
+    stopPlay();
+    paint();
+    return;
+  }
+  if (+$("#cursor").value >= series.length) return;
+  timer = setInterval(step, +$("#speed").value);
   $("#play").textContent = "Pause";
+  paint();
 };
 $("#brief").onclick = () => saveFile("shift.txt", brief);
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) stopPlay();
+  if (document.hidden) { stopPlay(); paint(); }
 });
 labUpdate(current.state);
