@@ -54,7 +54,7 @@ let timer,
   series = [],
   historyRows = [],
   lastRows,
-  brief;
+  snapshot, brief;
 function stopPlay() {
   clearInterval(timer);
   timer = null;
@@ -86,7 +86,13 @@ function paint() {
   const finished = n >= series.length;
   $("#step").disabled = $("#play").disabled = finished;
   $("#playback").textContent = finished ? "End of trace · Restart to replay" : timer ? "Playing" : "Paused";
-  if (!last) return;
+  $("#packet").disabled = $("#brief").disabled = !last;
+  snapshot = brief = null;
+  if (!last) {
+    $("#sample").textContent = $("#condition").textContent = "No readings";
+    for (const key of ["counter","events","recommend","plot","position"]) $("#" + key).replaceChildren();
+    return;
+  }
   const report = simulate(rows, limit, required),
     base = simulate(rows, 100, 3);
   $("#threshold").textContent = limit + " ms";
@@ -133,6 +139,13 @@ function paint() {
         : report.pages
           ? "Review the open and recovery times before handing off."
           : "Step through the readings and check whether isolated spikes persist.";
+  snapshot = {
+    schema: "latency-brief/1", source: "latency-watch", mode: "replay",
+    trace: $("#trace").value, device: $("#device").value,
+    minute: last.minute, observed: last.observed, ms: last.observed === "up" ? last.ms : null,
+    limit, required, high: report.high, down: report.down, slow: report.slow,
+    restored: report.log.some(e => e.text === "Availability restored"),
+  };
   brief = [
     $("#trace").selectedOptions[0].text,
     $("#device").value,
@@ -251,7 +264,15 @@ $("#play").onclick = () => {
   $("#play").textContent = "Pause";
   paint();
 };
-$("#brief").onclick = () => saveFile("shift.txt", brief);
+$("#brief").onclick = () => {
+  if (brief) saveFile("shift.txt", brief + "\nSource · Latency Watch · Replay · " +
+    snapshot.trace + " · " + new Date().toISOString());
+};
+$("#packet").onclick = () => {
+  if (snapshot) saveFile("latency-brief.json", JSON.stringify({
+    ...snapshot, exportedAt: new Date().toISOString(),
+  }));
+};
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { stopPlay(); paint(); }
 });

@@ -12,7 +12,7 @@ const { chromium } = require("playwright"),
       await p.goto(process.env.LAB_URL || "http://127.0.0.1:8921/");
       const download = async (el) => {
         const [file] = await Promise.all([p.waitForEvent("download"), el.click()]);
-        assert(await file.path());
+        return require("node:fs").readFileSync(await file.path(), "utf8");
       };
       const fits = async () =>
         assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -49,7 +49,14 @@ const { chromium } = require("playwright"),
       await p.selectOption("#device", "edge-04");
       await p.locator("#cursor").press("End");
       assert.equal(await p.innerText("#condition"), "Availability incident");
-      await download(p.locator("#brief"));
+      assert.match(await download(p.locator("#brief")), /Latency Watch · Replay · journal/);
+      const data = JSON.parse(await download(p.locator("#packet")));
+      assert.equal(data.source, "latency-watch");
+      assert.equal(data.schema, "latency-brief/1");
+      assert.equal(data.device, "edge-04");
+      assert.equal(data.trace, "journal");
+      assert.equal(data.down, true);
+      assert.equal(new Date(data.exportedAt).toISOString(), data.exportedAt);
       await fits();
       assert.deepEqual(errors, []);
       await p.close();
