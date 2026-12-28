@@ -1,5 +1,7 @@
 # Latency Watch
 
+[Distinguish a gap from recovery · regression guide](CONTRIBUTING.md) · [All 10 demos](https://github.com/Vivekp088/Vivekp088/blob/main/docs/case-studies.md)
+
 [**Illustrated case study**](docs/case-study/README.md) · [Open demo](https://vivekp088.github.io/apps/monitor/)
 
 [Open the replay](https://vivekp088.github.io/apps/monitor/) · [Download the fleet CSV](web/fleet.csv) · [On-call guide](https://vivekp088.github.io/apps/monitor/#learn)
