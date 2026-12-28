@@ -1,5 +1,7 @@
 # Latency Watch
 
+[**Illustrated case study**](docs/case-study/README.md) · [Open demo](https://vivekp088.github.io/apps/monitor/)
+
 [Open the replay](https://vivekp088.github.io/apps/monitor/) · [Download the fleet CSV](web/fleet.csv) · [On-call guide](https://vivekp088.github.io/apps/monitor/#learn)
 
 An offline incident investigation lab. Replay recorded samples to decide whether a spike, outage or missing observation warrants action.
